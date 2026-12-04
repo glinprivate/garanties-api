@@ -67,7 +67,7 @@ class GuaranteeControllerTests {
     @Test
     void refsAreUnique() {
         List<Guarantee> guarantees = new GuaranteeController().findAll();
-        assertThat(guarantees).extracting(Guarantee::ref).doesNotHaveDuplicates();
+        assertThat(guarantees.stream().map(guarantee -> guarantee.ref()).toList()).doesNotHaveDuplicates();
     }
 
     @Test
