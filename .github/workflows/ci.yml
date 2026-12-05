@@ -152,7 +152,8 @@ jobs:
           docker push "$ECR_IMAGE:$GITHUB_SHA"
           docker push "$ECR_IMAGE:$READABLE"
           digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$GITHUB_SHA" \
-                   | grep "^$REGISTRY/" | cut -d@ -f2)
+                   | grep "^$ECR_IMAGE@" | cut -d@ -f2)
+          [ -n "$digest" ] || { echo "::error::digest ECR introuvable"; exit 1; }
             {
               echo "### Image publiée sur ECR"
               echo "| | |"
