@@ -144,12 +144,23 @@ jobs:
       - name: Push ECR
         if: github.ref == 'refs/heads/main'
         env:
-          REGISTRY: ${{ steps.ecr.outputs.registry }}   # 123456789012.dkr.ecr.eu-west-3.amazonaws.com
-          IMAGE_TAG: ${{ github.sha }}
+          ECR_IMAGE: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}  # 123456789012.dkr.ecr.eu-west-3.amazonaws.com
+          READABLE: ${{ steps.tag.outputs.readable }}
         run: |
-          docker build -t "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" .
-          docker push "$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
-          echo "Image poussée : $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> "$GITHUB_STEP_SUMMARY"
+          docker tag "$IMAGE:$GITHUB_SHA" "$ECR_IMAGE:$GITHUB_SHA"
+          docker tag "$IMAGE:$GITHUB_SHA" "$ECR_IMAGE:$READABLE"
+          docker push "$ECR_IMAGE:$GITHUB_SHA"
+          docker push "$ECR_IMAGE:$READABLE"
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE:$GITHUB_SHA" \
+                   | grep "^$REGISTRY/" | cut -d@ -f2)
+            {
+              echo "### Image publiée sur ECR"
+              echo "| | |"
+              echo "|---|---|"
+              echo "| Tag lisible | \`$READABLE\` |"
+              echo "| Tag commit | \`$GITHUB_SHA\` |"
+              echo "| **Digest (à déployer)** | \`$digest\` |"
+            } >> "$GITHUB_STEP_SUMMARY"
 
   chart:
     # indépendant des autres jobs : un chart cassé est signalé même si le code est bon
