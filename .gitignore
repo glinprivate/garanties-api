@@ -32,3 +32,16 @@ build/
 ### VS Code ###
 .vscode/
 .DS_Store
+
+# Terraform : providers téléchargés (régénérés par terraform init)
+**/.terraform/
+# Terraform : state, peut contenir des données sensibles
+*.tfstate
+*.tfstate.*
+# Valeurs d'environnement
+*.tfvars
+!*.tfvars.example
+crash.log
+# Terraform : fichiers de plan binaires (peuvent contenir des valeurs sensibles)
+*.tfplan
+infra/**/plan
